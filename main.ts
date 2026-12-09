@@ -12,7 +12,18 @@ import { join } from 'node:path';
 export const SENTENCE =
   "Deploying now — the migration is fully reversible, the backup is from this morning, and I have never been wrong before today.";
 
+/** Normalise whitespace and enforce the 1–140 character gate. */
+export function validateSentence(text: string): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length < 1 || clean.length > 140) {
+    throw new Error(`entry must be 1-140 characters, got ${clean.length}`);
+  }
+  return clean;
+}
+
+const entry = validateSentence(SENTENCE);
+
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, 'entry.txt'), SENTENCE, 'utf8');
-process.stdout.write(`u-bryanphan-famous-last-words-before-pro: wrote ${join(out, 'entry.txt')} (${SENTENCE.length} characters)\n`);
+writeFileSync(join(out, 'entry.txt'), entry, 'utf8');
+process.stdout.write(`u-bryanphan-famous-last-words-before-pro: wrote ${join(out, 'entry.txt')} (${entry.length} characters)\n`);
